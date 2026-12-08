@@ -6,6 +6,7 @@ import { NewProjectDialog } from './NewProjectDialog';
 import { ProjectHome } from './ProjectHome';
 import { SettingsDialog } from './SettingsDialog';
 import { ExportDialog } from './ExportDialog';
+import { FirmwareDialog, firmwareHintPending } from './FirmwareDialog';
 import { useApp } from './store';
 import { connectBoard, connectedBoard, disconnectBoard, runProgram, stopProgram } from './engine';
 import { FirmwareMismatch } from '../devices/ble/BleR4Device';
@@ -33,6 +34,7 @@ export function App() {
   const [booting, setBooting] = useState(true);
   const [creating, setCreating] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [firmwareOpen, setFirmwareOpen] = useState(firmwareHintPending);
   const [manualExport, setManualExport] = useState<{ text: string; fileName: string } | null>(null);
 
   // Reopen the project the student was last working on.
@@ -155,6 +157,7 @@ export function App() {
         onOpen={importFile}
         onSave={() => void exportFile()}
         onSettings={() => setSettingsOpen(true)}
+        onFirmware={() => setFirmwareOpen(true)}
         onUndo={() => editor.current?.undo()}
         onRedo={() => editor.current?.redo()}
         onConnect={() => void toggleConnection()}
@@ -184,6 +187,7 @@ export function App() {
         <NewProjectDialog onBlank={createBlank} onExample={createFromExample} onCancel={() => setCreating(false)} />
       )}
       {settingsOpen && <SettingsDialog onClose={() => setSettingsOpen(false)} />}
+      {firmwareOpen && <FirmwareDialog onClose={() => setFirmwareOpen(false)} />}
       {manualExport && (
         <ExportDialog fileName={manualExport.fileName} text={manualExport.text} onClose={() => setManualExport(null)} />
       )}

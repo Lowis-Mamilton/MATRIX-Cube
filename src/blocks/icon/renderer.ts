@@ -19,6 +19,8 @@ import * as Blockly from 'blockly/core';
 
 export const ICON = {
   BASE: 72,
+  /** Main icon of a block, in workspace units. */
+  GLYPH: 52,
   PAD: 8,
   NOTCH_Y: 26,
   NOTCH_H: 20,

@@ -3,11 +3,12 @@
  *
  * On the block it shows a compact badge (glyph, colour swatch and/or short
  * text). Tapping opens a grid of large choices so young students never type.
- * With `big: true` the field *is* the block's main 40×40 icon (e.g. the
+ * With `big: true` the field *is* the block's main icon (e.g. the
  * direction of a move block) and has no badge.
  */
 import * as Blockly from 'blockly/core';
 import { GLYPHS, type GlyphName } from './glyphs';
+import { ICON } from './renderer';
 
 export interface PickerOption {
   value: string;
@@ -24,11 +25,13 @@ export interface PickerConfig {
   columns?: number;
 }
 
-const BADGE_H = 24;
-const BADGE_GLYPH = 18;
-const BIG = 40;
-const PAD = 5;
-const FONT = { size: 13, weight: '600', family: 'Montserrat, "Noto Sans TC", sans-serif' };
+// Sized for fingers on a tablet: the badges are what students tap.
+const BADGE_H = 32;
+const BADGE_GLYPH = 24;
+const BADGE_SWATCH = 24;
+const BIG = ICON.GLYPH;
+const PAD = 6;
+const FONT = { size: 16, weight: '600', family: 'Montserrat, "Noto Sans TC", sans-serif' };
 
 const label = (o: PickerOption) => (o.msg ? Blockly.Msg[o.msg] ?? o.msg : o.text ?? '');
 
@@ -66,7 +69,7 @@ export class FieldPicker extends Blockly.Field {
     const { createSvgElement } = Blockly.utils.dom;
     const { Svg } = Blockly.utils;
     if (!this.cfg.big) {
-      this.bg = createSvgElement(Svg.RECT, { class: 'mbPickerBadge', rx: 7, ry: 7, height: BADGE_H }, g);
+      this.bg = createSvgElement(Svg.RECT, { class: 'mbPickerBadge', rx: 8, ry: 8, height: BADGE_H }, g);
       // Inline style: Blockly's stylesheet paints rects inside editable fields white.
       Object.assign(this.bg.style, { fill: '#000', fillOpacity: '0.22', stroke: 'none' });
     }
@@ -87,7 +90,7 @@ export class FieldPicker extends Blockly.Field {
 
     show(this.swatchEl, !!o.swatch);
     if (o.swatch && this.swatchEl) {
-      const sw = big ? BIG : 18;
+      const sw = big ? BIG : BADGE_SWATCH;
       this.swatchEl.setAttribute('x', String(x));
       this.swatchEl.setAttribute('y', String((h - sw) / 2));
       this.swatchEl.setAttribute('width', String(sw));

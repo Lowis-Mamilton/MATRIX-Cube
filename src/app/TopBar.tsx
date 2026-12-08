@@ -12,6 +12,7 @@ interface Props {
   onOpen(): void;
   onSave(): void;
   onSettings(): void;
+  onFirmware(): void;
   onUndo(): void;
   onRedo(): void;
   onConnect(): void;
@@ -26,7 +27,14 @@ const Icon = ({ children }: { children: ReactNode }) => (
 );
 
 /** The ☰ menu: everything a student rarely needs. */
-function AppMenu({ onHome, onNew, onOpen, onSave, onSettings }: Pick<Props, 'onHome' | 'onNew' | 'onOpen' | 'onSave' | 'onSettings'>) {
+function AppMenu({
+  onHome,
+  onNew,
+  onOpen,
+  onSave,
+  onSettings,
+  onFirmware,
+}: Pick<Props, 'onHome' | 'onNew' | 'onOpen' | 'onSave' | 'onSettings' | 'onFirmware'>) {
   const { t, i18n } = useTranslation();
   const project = useApp((s) => s.project);
   const [open, setOpen] = useState(false);
@@ -89,6 +97,7 @@ function AppMenu({ onHome, onNew, onOpen, onSave, onSettings }: Pick<Props, 'onH
             </>,
             !!project,
           )}
+          {item(t('ui.firmwareMenu'), onFirmware, <path d="M9 3v3M15 3v3M9 18v3M15 18v3M3 9h3M3 15h3M18 9h3M18 15h3M6 6h12v12H6zM10 10h4v4h-4z" />)}
           <label className="menu-language">
             <Icon>
               <circle cx="12" cy="12" r="9" />

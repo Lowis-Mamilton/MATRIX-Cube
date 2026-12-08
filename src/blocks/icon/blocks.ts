@@ -3,7 +3,7 @@
  * Every parameter is a FieldPicker with a small, fixed set of choices.
  */
 import * as Blockly from 'blockly/core';
-import { horizontalSizeMixin } from './renderer';
+import { horizontalSizeMixin, ICON } from './renderer';
 import { FieldPicker, type PickerConfig, type PickerOption } from './FieldPicker';
 import { GLYPHS, type GlyphName } from './glyphs';
 import { CATEGORY_COLOURS as C, SWATCHES } from '../shared/palette';
@@ -85,7 +85,7 @@ function define(type: string, d: IconDef) {
     init(this: Blockly.BlockSvg) {
       const head = this.appendDummyInput('GLYPH');
       if (typeof d.glyph === 'string') {
-        head.appendField(new Blockly.FieldImage(GLYPHS[d.glyph], 40, 40, ''));
+        head.appendField(new Blockly.FieldImage(GLYPHS[d.glyph], ICON.GLYPH, ICON.GLYPH, ''));
       } else {
         head.appendField(new FieldPicker(d.glyph.picker), d.glyph.name);
       }
