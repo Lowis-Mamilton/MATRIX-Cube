@@ -10,24 +10,50 @@ export function SettingsDialog({ onClose }: { onClose(): void }) {
   if (!project) return null;
   const { drive, sensors } = project;
 
+  const dropdown = <T extends string>(label: string, value: T, options: readonly T[], onChange: (v: T) => void) => (
+    <select aria-label={label} value={value} onChange={(e) => onChange(e.target.value as T)}>
+      {options.map((p) => (
+        <option key={p} value={p}>{p}</option>
+      ))}
+    </select>
+  );
+
   const select = <T extends string>(label: string, value: T, options: readonly T[], onChange: (v: T) => void) => (
     <label className="setting">
       <span>{label}</span>
-      <select value={value} onChange={(e) => onChange(e.target.value as T)}>
-        {options.map((p) => (
-          <option key={p} value={p}>{p}</option>
-        ))}
-      </select>
+      {dropdown(label, value, options, onChange)}
     </label>
   );
+
+  /** A wheel: its motor port plus a Reverse switch for mirrored motors. */
+  const wheel = (side: 'left' | 'right', label: string) => {
+    const reversed = side === 'left' ? 'leftReversed' : 'rightReversed';
+    return (
+      <div className="setting">
+        <span>{label}</span>
+        <span className="setting-controls">
+          {dropdown(label, drive[side], MOTOR_PORTS, (port) => setDrive({ ...drive, [side]: port }))}
+          <label className="setting-check">
+            <input
+              type="checkbox"
+              checked={!!drive[reversed]}
+              onChange={(e) => setDrive({ ...drive, [reversed]: e.target.checked })}
+            />
+            {t('ui.reverseMotor')}
+          </label>
+        </span>
+      </div>
+    );
+  };
 
   return (
     <div className="modal-backdrop" onClick={onClose}>
       <div className="modal" role="dialog" aria-modal="true" aria-labelledby="settings-title" onClick={(e) => e.stopPropagation()}>
         <h2 id="settings-title">{t('ui.settings')}</h2>
         <h3>{t('ui.driveSettings')}</h3>
-        {select(t('ui.leftMotor'), drive.left, MOTOR_PORTS, (left) => setDrive({ ...drive, left }))}
-        {select(t('ui.rightMotor'), drive.right, MOTOR_PORTS, (right) => setDrive({ ...drive, right }))}
+        {wheel('left', t('ui.leftMotor'))}
+        {wheel('right', t('ui.rightMotor'))}
+        <p className="hint">{t('ui.reverseHint')}</p>
         {project.mode === 'icon' && (
           <>
             <h3>{t('ui.sensorPorts')}</h3>

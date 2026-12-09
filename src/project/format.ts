@@ -19,7 +19,7 @@ export interface ProjectFile {
   workspace: SWorkspace;
 }
 
-export const DEFAULT_DRIVE: DriveConfig = { left: 'M1', right: 'M2' };
+export const DEFAULT_DRIVE: DriveConfig = { left: 'M1', right: 'M2', leftReversed: false, rightReversed: false };
 
 export function newProject(name: string, mode: BlockMode): ProjectFile {
   const start = mode === 'icon' ? 'i_start' : 'w_when_start';
@@ -57,6 +57,9 @@ export function parseProject(text: string): ProjectFile {
     drive: {
       left: pick(MOTOR_PORTS, p.drive?.left, DEFAULT_DRIVE.left),
       right: pick(MOTOR_PORTS, p.drive?.right, DEFAULT_DRIVE.right),
+      // Older files have no reverse flags: their wheels run as before.
+      leftReversed: p.drive?.leftReversed === true,
+      rightReversed: p.drive?.rightReversed === true,
     },
     sensors: {
       color: pick(I2C_PORTS, p.sensors?.color, DEFAULT_SENSORS.color),

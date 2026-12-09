@@ -20,9 +20,19 @@ describe('project file format', () => {
     expect(parseProject(JSON.stringify(old)).sensors).toEqual({ color: 'I2C1', distance: 'I2C2' });
   });
 
+  it('keeps wheel reverse flags and defaults them off in older files', () => {
+    const drive = { left: 'M1', right: 'M2', rightReversed: true };
+    expect(parseProject(JSON.stringify({ ...newProject('a', 'icon'), drive })).drive).toEqual({
+      left: 'M1',
+      right: 'M2',
+      leftReversed: false,
+      rightReversed: true,
+    });
+  });
+
   it('repairs bad drive ports and empty names', () => {
     const p = parseProject(JSON.stringify({ ...newProject('', 'icon'), drive: { left: 'M9', right: 'M3' } }));
-    expect(p.drive).toEqual({ left: 'M1', right: 'M3' });
+    expect(p.drive).toEqual({ left: 'M1', right: 'M3', leftReversed: false, rightReversed: false });
     expect(p.name).toBe('project');
   });
 });

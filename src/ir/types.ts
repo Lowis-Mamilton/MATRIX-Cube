@@ -114,6 +114,9 @@ export interface Thread {
 export interface DriveConfig {
   left: MotorPort;
   right: MotorPort;
+  /** Run that wheel's motor the other way, for motors mounted mirrored. */
+  leftReversed?: boolean;
+  rightReversed?: boolean;
 }
 
 /** Where Icon-mode sensor blocks read from (Word blocks name their port). */

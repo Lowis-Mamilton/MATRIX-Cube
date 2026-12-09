@@ -27,7 +27,7 @@ It is a ground-up rewrite. The previous MATRIXblock (Electron, blocks → Arduin
 Every parameter is chosen from a tap-to-pick grid with a small fixed range: seconds 1–10, speed slow / medium / fast, repeat 1–10.
 
 - **Events**: ▶ start; up button pressed; down button pressed
-- **Movement**: drive forward / backward / left / right for N seconds; stop. Wheel ports come from Settings (default M1 left, M2 right)
+- **Movement**: drive forward / backward / left / right for N seconds; stop. Wheel ports come from Settings (default M1 left, M2 right), each with a Reverse switch for motors mounted mirrored
 - **Motors**: one motor for N seconds (port, direction, speed); servo to an angle
 - **Control**: wait N seconds; repeat N times; forever
 - **Sensors**: wait until (up / down button, object near, a colour)

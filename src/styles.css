@@ -497,6 +497,9 @@ a.secondary { display: inline-flex; align-items: center; text-decoration: none; 
 
 .setting { display: flex; justify-content: space-between; align-items: center; gap: 12px; font-weight: 600; }
 .setting select { padding: 6px 10px; border-radius: var(--radius-s); border: 1px solid var(--mist); background: var(--white); }
+.setting-controls { display: flex; align-items: center; gap: 14px; }
+.setting-check { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; cursor: pointer; }
+.setting-check input { width: 22px; height: 22px; margin: 0; accent-color: var(--navy); cursor: pointer; }
 
 .primary, .secondary {
   align-self: flex-end;

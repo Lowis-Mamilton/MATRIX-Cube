@@ -208,7 +208,9 @@ export class Runtime {
   }
 
   private async drive(left: number, right: number, limit: Amount | undefined, signal: AbortSignal) {
-    const { left: lp, right: rp } = this.opts.drive;
+    const { left: lp, right: rp, leftReversed, rightReversed } = this.opts.drive;
+    if (leftReversed) left = -left;
+    if (rightReversed) right = -right;
     if (limit) {
       const { amount, unit } = this.limit(limit);
       await this.device.motorsRunFor({ [lp]: left, [rp]: right }, amount, unit, signal);

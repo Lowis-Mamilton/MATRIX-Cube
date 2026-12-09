@@ -170,6 +170,15 @@ describe('Runtime', () => {
     expect(device.snapshot().motors.M2.speed).toBe(40);
   });
 
+  it('runs a reversed wheel motor the other way', async () => {
+    rt.stop();
+    rt = new Runtime(device, { drive: { left: 'M1', right: 'M2', rightReversed: true } });
+    void rt.run(program(thread([st({ op: 'moveSteer', steer: num(0), speed: num(40) }), st({ op: 'wait', secs: num(1) })])));
+    await vi.advanceTimersByTimeAsync(10);
+    expect(device.snapshot().motors.M1.speed).toBe(40);
+    expect(device.snapshot().motors.M2.speed).toBe(-40);
+  });
+
   it('runs a motor by degrees for the right amount of time', async () => {
     // 50% of 760 deg/s = 380 deg/s, so 360 degrees takes about 0.95 s.
     const done = rt.run(
