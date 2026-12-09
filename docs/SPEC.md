@@ -50,8 +50,12 @@ Everything Icon blocks can do, plus:
 - **Operators**: arithmetic, comparison, and / or / not, random
 - **Variables**: create, set, change
 - **Events**: start, button, broadcast / when I receive (multiple threads)
+- **AI camera** (the computer's or iPad's camera, recognised in the browser; see [ADR 0004](adr/0004-camera-ai.md)):
+  - Hands: "when the camera sees gesture", "sees gesture?" (thumbs up / down, open palm, fist, victory, pointing up, I love you), hand left–right and up–down position
+  - Faces: "sees a face?", face count, face left–right position, face size
+  - Body: "when the camera sees pose", "sees pose?" (left / right / both hands up, T pose, lean left / right), "sees a body?", body position, lean angle, left / right hand height
 
-Out of scope: lists, My Blocks, OLED, joystick, HuskyLens, M-Vision, 2D driving-field simulation (deferred).
+Out of scope: lists, My Blocks, OLED, joystick, HuskyLens, M-Vision, training your own camera models, 2D driving-field simulation (deferred).
 
 ### Hardware covered
 Outputs: DC motors M1–M4, servos RC1–RC4, two RGB LEDs, buzzer. Inputs: up / down buttons, IMU, battery, colour sensor (MXColor / V3), laser distance sensor (MXLaser / V2) and gesture sensor (MXGesture) on I2C1–I2C4; ultrasonic sensors (HC-SR04 type) or digital sensors on D1–D4; analog sensors on A1–A3. The firmware detects which I2C sensor is plugged into each port; D ports are digital inputs until a program reads an ultrasonic distance there.
@@ -69,6 +73,7 @@ Blockly workspace ──compile──► IR (JSON command tree) ──► Interp
 - [ADR 0001](adr/0001-tethered-ir-interpreter.md) — tethered execution, IR and in-browser interpreter
 - [ADR 0002](adr/0002-horizontal-icon-renderer.md) — horizontal Icon block renderer
 - [ADR 0003](adr/0003-ble-protocol.md) — web ↔ R4 BLE protocol
+- [ADR 0004](adr/0004-camera-ai.md) — AI camera: in-browser MediaPipe recognition injected into the runtime
 
 ## Behaviour notes
 

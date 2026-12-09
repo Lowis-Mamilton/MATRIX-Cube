@@ -4,6 +4,7 @@ export const CATEGORY_COLOURS = {
   movement: '#2E5690',
   motors: '#3C7DD9',
   sensors: '#24A19C',
+  camera: '#E5484D',
   looks: '#8E5BC9',
   control: '#E07A2F',
   operators: '#4BA865',

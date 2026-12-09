@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { Runtime } from './interpreter';
 import { SimDevice } from '../devices/sim/SimDevice';
-import type { Expr, Program, Stmt, Thread } from '../ir/types';
+import type { CameraGesture, CameraPose, CameraSource, CameraValue, Expr, Program, Stmt, Thread } from '../ir/types';
 
 const num = (v: number): Expr => ({ k: 'num', v });
 let nextId = 0;
@@ -238,5 +238,77 @@ describe('Runtime', () => {
     await vi.advanceTimersByTimeAsync(400);
     await done;
     expect(rt.running).toBe(false);
+  });
+});
+
+/** A camera whose readings and events the test controls. */
+class FakeCamera implements CameraSource {
+  values: Partial<Record<CameraValue, number | string | boolean>> = {};
+  gestureCbs = new Set<(g: CameraGesture) => void>();
+  poseCbs = new Set<(p: CameraPose) => void>();
+  read(value: CameraValue) {
+    return this.values[value] ?? 0;
+  }
+  onGesture(cb: (g: CameraGesture) => void) {
+    this.gestureCbs.add(cb);
+    return () => void this.gestureCbs.delete(cb);
+  }
+  onPose(cb: (p: CameraPose) => void) {
+    this.poseCbs.add(cb);
+    return () => void this.poseCbs.delete(cb);
+  }
+  see(g: CameraGesture) {
+    for (const cb of this.gestureCbs) cb(g);
+  }
+  hold(p: CameraPose) {
+    for (const cb of this.poseCbs) cb(p);
+  }
+}
+
+describe('Runtime (AI camera)', () => {
+  const camRead = (value: CameraValue): Expr => ({ k: 'sensor', read: { type: 'camera', value } });
+
+  it('starts gesture and pose threads when the camera sees them, and keeps waiting', async () => {
+    const camera = new FakeCamera();
+    rt.stop();
+    rt = new Runtime(device, { drive: { left: 'M1', right: 'M2' }, camera });
+    void rt.run(
+      program(
+        thread([st({ op: 'led', target: 'both', color: 'green' })], { k: 'cameraGesture', gesture: 'thumbs_up' }),
+        thread([st({ op: 'led', target: 'both', color: 'blue' })], { k: 'cameraPose', pose: 'lean_left' }),
+      ),
+    );
+    await vi.advanceTimersByTimeAsync(50);
+    expect(rt.running).toBe(true);
+    expect(device.snapshot().leds[0]).toBe('off');
+
+    camera.see('fist');
+    await vi.advanceTimersByTimeAsync(10);
+    expect(device.snapshot().leds[0]).toBe('off');
+    camera.see('thumbs_up');
+    await vi.advanceTimersByTimeAsync(10);
+    expect(device.snapshot().leds[0]).toBe('green');
+    camera.hold('lean_left');
+    await vi.advanceTimersByTimeAsync(10);
+    expect(device.snapshot().leds[0]).toBe('blue');
+    expect(rt.running).toBe(true);
+
+    rt.stop();
+    expect(camera.gestureCbs.size).toBe(0);
+    expect(camera.poseCbs.size).toBe(0);
+  });
+
+  it('reads camera values, and neutral values without a camera', async () => {
+    const camera = new FakeCamera();
+    camera.values = { gesture: 'victory', faces: 2 };
+    rt.stop();
+    rt = new Runtime(device, { drive: { left: 'M1', right: 'M2' }, camera });
+    expect(rt.eval({ k: 'bin', op: '=', a: camRead('gesture'), b: { k: 'str', v: 'victory' } })).toBe(true);
+    expect(rt.eval(camRead('faces'))).toBe(2);
+
+    const blind = new Runtime(device, { drive: { left: 'M1', right: 'M2' } });
+    expect(blind.eval(camRead('gesture'))).toBe('none');
+    expect(blind.eval(camRead('bodySeen'))).toBe(false);
+    expect(blind.eval(camRead('handX'))).toBe(0);
   });
 });

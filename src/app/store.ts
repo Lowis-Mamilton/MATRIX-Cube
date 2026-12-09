@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import type { ProjectFile } from '../project/format';
+import type { CameraConfig, ProjectFile } from '../project/format';
 import type { SWorkspace } from '../ir/compile';
 import type { DriveConfig, SensorConfig } from '../ir/types';
 import { library } from '../project/library';
@@ -26,6 +26,7 @@ interface AppState {
   rename(name: string): void;
   setDrive(drive: DriveConfig): void;
   setSensors(sensors: SensorConfig): void;
+  setCamera(camera: CameraConfig): void;
   setRunning(running: boolean): void;
   setHistory(history: { canUndo: boolean; canRedo: boolean }): void;
   setConnection(connection: AppState['connection']): void;
@@ -63,6 +64,7 @@ export const useApp = create<AppState>((set, get) => {
     rename: (name) => patch({ name }),
     setDrive: (drive) => patch({ drive }),
     setSensors: (sensors) => patch({ sensors }),
+    setCamera: (camera) => patch({ camera }),
     setRunning: (running) => set({ running }),
     setHistory: (history) => set({ history }),
     setConnection: (connection) => set({ connection }),

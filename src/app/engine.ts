@@ -6,7 +6,7 @@ import { BleR4Device } from '../devices/ble/BleR4Device';
 import { connectWebBluetooth } from '../devices/ble/webBluetooth';
 import type { ObservableDevice } from '../devices/Device';
 import { Runtime } from '../runtime/interpreter';
-import type { DriveConfig, Program } from '../ir/types';
+import type { CameraSource, DriveConfig, Program } from '../ir/types';
 
 export const simulator = new SimDevice();
 
@@ -57,11 +57,12 @@ export function runProgram(
   program: Program,
   drive: DriveConfig,
   hooks: { onHighlight(id: string, on: boolean): void; onRunningChange(running: boolean): void },
+  camera?: CameraSource,
 ): Promise<void> {
   current?.stop();
   const device = activeDevice();
   if (device === simulator) simulator.reset();
-  const rt = new Runtime(device, { drive, ...hooks });
+  const rt = new Runtime(device, { drive, camera, ...hooks });
   current = rt;
   return rt.run(program);
 }

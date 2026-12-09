@@ -6,6 +6,7 @@ const GLYPHS: Record<Category, string> = {
   movement: '<path d="M6 11l2-4h8l2 4"/><rect x="3" y="11" width="18" height="6" rx="2"/><circle cx="7.5" cy="18" r="1.8" fill="#fff"/><circle cx="16.5" cy="18" r="1.8" fill="#fff"/>',
   motors: '<circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2" fill="#fff"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>',
   sensors: '<path d="M2 12s3.5-6.5 10-6.5S22 12 22 12s-3.5 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="2.8"/>',
+  camera: '<path d="M4 8h3l2-2.5h6L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.4"/>',
   control: '<path d="M17 3l3 3-3 3M4 12V10a4 4 0 014-4h12M7 21l-3-3 3-3M20 12v2a4 4 0 01-4 4H4"/>',
   looks: '<path d="M9 18h6M10 21h4M12 3a6 6 0 00-4 10.5V16h8v-2.5A6 6 0 0012 3z"/>',
   operators: '<path d="M12 4v8M8 8h8M8 18h8"/>',

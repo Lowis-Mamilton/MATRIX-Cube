@@ -39,6 +39,7 @@ Pushing to `main` runs `.github/workflows/deploy.yml`, which tests, builds and d
 | `src/blocks/setup.ts` | Blockly theme, toolboxes and per-mode workspace options |
 | `src/app/` | React UI: top bar, editor host, project home, dialogs, app store, engine |
 | `src/simulator/` | Simulator panel drawn on the R4 product image |
+| `src/vision/` | AI camera: camera stream, MediaPipe models, body-pose rules, camera panel |
 | `src/project/` | `.mbng` file format, project library (IndexedDB), import / export |
 | `src/examples/` | Starter projects offered when creating a project |
 | `src/i18n/` | All UI and block text (zh-TW, en) |

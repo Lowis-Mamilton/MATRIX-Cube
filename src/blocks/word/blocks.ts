@@ -5,7 +5,19 @@
  */
 import * as Blockly from 'blockly/core';
 import 'blockly/blocks';
-import { ANALOG_PORTS, DIGITAL_PORTS, GESTURES, I2C_PORTS, LED_COLORS, MOTOR_PORTS, SENSOR_COLORS, SERVO_PORTS } from '../../ir/types';
+import {
+  ANALOG_PORTS,
+  CAMERA_GESTURES,
+  CAMERA_POSES,
+  CAMERA_VALUES,
+  DIGITAL_PORTS,
+  GESTURES,
+  I2C_PORTS,
+  LED_COLORS,
+  MOTOR_PORTS,
+  SENSOR_COLORS,
+  SERVO_PORTS,
+} from '../../ir/types';
 
 const msg = (key: string) => `%{BKY_${key}}`;
 const dropdown = (name: string, options: [string, string][]) => ({ type: 'field_dropdown', name, options });
@@ -49,6 +61,19 @@ const sensorColour = dropdown(
   'COLOR',
   SENSOR_COLORS.filter((c) => c !== 'none').map((c) => [colourName(c), c]),
 );
+const camGesture = dropdown(
+  'GESTURE',
+  CAMERA_GESTURES.filter((g) => g !== 'none').map((g) => [msg(`MB_CG_${g.toUpperCase()}`), g]),
+);
+const camPose = dropdown(
+  'POSE',
+  CAMERA_POSES.filter((p) => p !== 'none').map((p) => [msg(`MB_CP_${p.toUpperCase()}`), p]),
+);
+// Gesture and pose have their own blocks; the value block offers the numbers.
+const camValue = dropdown(
+  'VALUE',
+  CAMERA_VALUES.filter((v) => v !== 'gesture' && v !== 'pose' && v !== 'bodySeen').map((v) => [msg(`MB_CV_${v.toUpperCase()}`), v]),
+);
 const NOTE_NAMES = ['C4', 'D4', 'E4', 'F4', 'G4', 'A4', 'B4', 'C5', 'D5', 'E5', 'F5', 'G5', 'A5', 'B5', 'C6'];
 const NOTE_MIDI = [60, 62, 64, 65, 67, 69, 71, 72, 74, 76, 77, 79, 81, 83, 84];
 const note = dropdown('NOTE', NOTE_NAMES.map((n, i) => [n, String(NOTE_MIDI[i])]));
@@ -66,10 +91,10 @@ const stmt = (type: string, style: string, message0: string, args0: object[] = [
   inputsInline: true,
   ...extra,
 });
-const hat = (type: string, message0: string, args0: object[] = []) => ({
+const hat = (type: string, message0: string, args0: object[] = [], style = 'events_hat') => ({
   type,
   tooltip: tip(type),
-  style: 'events_hat',
+  style,
   message0,
   args0,
   nextStatement: null,
@@ -124,6 +149,15 @@ Blockly.common.defineBlocksWithJsonArray([
   reporter('w_timer', 'sensors_blocks', msg('MB_TIMER'), 'Number'),
   stmt('w_timer_reset', 'sensors_blocks', msg('MB_TIMER_RESET')),
   reporter('w_battery', 'sensors_blocks', msg('MB_BATTERY'), 'Number'),
+
+  // ---- AI camera (the computer's or tablet's camera) ----
+  hat('w_when_cam_gesture', msg('MB_WHEN_CAM_GESTURE'), [camGesture], 'camera_hat'),
+  reporter('w_cam_gesture_is', 'camera_blocks', msg('MB_CAM_GESTURE_IS'), 'Boolean', [camGesture]),
+  reporter('w_cam_face', 'camera_blocks', msg('MB_CAM_FACE'), 'Boolean'),
+  hat('w_when_cam_pose', msg('MB_WHEN_CAM_POSE'), [camPose], 'camera_hat'),
+  reporter('w_cam_pose_is', 'camera_blocks', msg('MB_CAM_POSE_IS'), 'Boolean', [camPose]),
+  reporter('w_cam_body', 'camera_blocks', msg('MB_CAM_BODY'), 'Boolean'),
+  reporter('w_cam_value', 'camera_blocks', msg('MB_CAM_VALUE'), 'Number', [camValue]),
 
   // ---- light & sound ----
   stmt('w_led', 'looks_blocks', msg('MB_LED'), [ledTarget, ledColour]),
@@ -210,6 +244,18 @@ export const WORD_TOOLBOX: { category: string; contents: ToolboxBlock[] | 'VARIA
       b('w_timer'),
       b('w_timer_reset'),
       b('w_battery'),
+    ],
+  },
+  {
+    category: 'camera',
+    contents: [
+      b('w_when_cam_gesture'),
+      b('w_cam_gesture_is'),
+      b('w_when_cam_pose'),
+      b('w_cam_pose_is'),
+      b('w_cam_face'),
+      b('w_cam_body'),
+      b('w_cam_value'),
     ],
   },
   {

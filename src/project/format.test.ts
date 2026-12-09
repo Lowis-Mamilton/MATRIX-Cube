@@ -30,6 +30,14 @@ describe('project file format', () => {
     });
   });
 
+  it('keeps the camera choice and defaults to the front camera', () => {
+    const back = { ...newProject('a', 'word'), camera: { facing: 'environment' } };
+    expect(parseProject(JSON.stringify(back)).camera).toEqual({ facing: 'environment' });
+    const { camera: _, ...old } = newProject('a', 'word');
+    expect(parseProject(JSON.stringify(old)).camera).toEqual({ facing: 'user' });
+    expect(parseProject(JSON.stringify({ ...back, camera: { facing: 'sideways' } })).camera).toEqual({ facing: 'user' });
+  });
+
   it('repairs bad drive ports and empty names', () => {
     const p = parseProject(JSON.stringify({ ...newProject('', 'icon'), drive: { left: 'M9', right: 'M3' } }));
     expect(p.drive).toEqual({ left: 'M1', right: 'M3', leftReversed: false, rightReversed: false });

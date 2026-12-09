@@ -17,6 +17,10 @@ import { SheetDock, SideDock } from '../simulator/SimDock';
 import { BoardAudio } from '../simulator/useBoard';
 import { useMediaQuery, WIDE } from './useMediaQuery';
 import { compile, CompileError } from '../ir/compile';
+import { cameraModels } from '../ir/camera';
+import { CameraStartError, setModels, startCamera, stopCamera } from '../vision/camera';
+import { cameraSource } from '../vision/source';
+import { useVision } from '../vision/state';
 import { newProject, type ProjectFile } from '../project/format';
 import { exportProject, importProject } from '../project/storage';
 import { library } from '../project/library';
@@ -62,6 +66,7 @@ export function App() {
 
   const open = async (p: ProjectFile, id?: string) => {
     stopProgram();
+    stopCamera();
     await saveOpen();
     const projectId = id ?? (await library.create(p));
     app().openProject(projectId, p);
@@ -76,11 +81,12 @@ export function App() {
 
   const goHome = async () => {
     stopProgram();
+    stopCamera();
     await saveOpen();
     app().closeProject();
   };
 
-  const run = () => {
+  const run = async () => {
     if (!project || !editor.current) return;
     unlockAudio();
     editor.current.clearHighlights();
@@ -92,13 +98,39 @@ export function App() {
       app().showMessage('error', t('ui.compileError') + (e as Error).message);
       return;
     }
-    void runProgram(program, project.drive, {
-      onHighlight: (id, on) => editor.current?.highlight(id, on),
-      onRunningChange: (running) => {
-        app().setRunning(running);
-        if (!running) editor.current?.clearHighlights();
+    // Programs with AI camera blocks open the camera first (▶ is the user gesture that allows it).
+    const models = cameraModels(program);
+    if (models.size > 0) {
+      setModels(Object.fromEntries([...models].map((m) => [m, true])));
+      try {
+        await startCamera(project.camera.facing);
+      } catch (e) {
+        // Run anyway: camera blocks then read "nothing seen".
+        const code = e instanceof CameraStartError ? e.code : 'failed';
+        const text =
+          code === 'unsupported'
+            ? t('ui.cameraUnsupported')
+            : code === 'denied'
+              ? t('ui.cameraDenied')
+              : t('ui.cameraFailed', { detail: (e as Error).message });
+        app().showMessage('error', text);
+      }
+    }
+    void runProgram(
+      program,
+      project.drive,
+      {
+        onHighlight: (id, on) => editor.current?.highlight(id, on),
+        onRunningChange: (running) => {
+          app().setRunning(running);
+          if (running) return;
+          editor.current?.clearHighlights();
+          // The camera stays on only while its panel is open.
+          if (models.size > 0 && !useVision.getState().panelOpen) stopCamera();
+        },
       },
-    });
+      models.size > 0 ? cameraSource : undefined,
+    );
   };
 
   const toggleConnection = async () => {
@@ -161,7 +193,7 @@ export function App() {
         onUndo={() => editor.current?.undo()}
         onRedo={() => editor.current?.redo()}
         onConnect={() => void toggleConnection()}
-        onRun={run}
+        onRun={() => void run()}
         onStop={stopProgram}
       />
       <main className="main">

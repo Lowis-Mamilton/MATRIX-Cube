@@ -5,6 +5,8 @@ import type { SensorPatch } from '../devices/sim/SimDevice';
 import { SWATCHES } from '../blocks/shared/palette';
 import { BoardView } from './BoardView';
 import { oledText, useBoard } from './useBoard';
+import { useApp } from '../app/store';
+import { CameraPanel } from '../vision/CameraPanel';
 
 /** A labelled slider that sets one simulated sensor value. */
 function Slider({ label, value, min, max, unit = '', set }: {
@@ -29,6 +31,7 @@ function Slider({ label, value, min, max, unit = '', set }: {
 export function SimulatorPanel() {
   const { t } = useTranslation();
   const { snap, live, running, name } = useBoard();
+  const wordMode = useApp((st) => st.project?.mode === 'word');
   const s = snap.sensors;
   const colourName = (c: string) => t(`blocks.MB_C_${c.toUpperCase()}`);
   const gestureName = (g: string) => (g === 'none' ? colourName('none') : t(`blocks.MB_G_${g.toUpperCase()}`));
@@ -164,6 +167,8 @@ export function SimulatorPanel() {
           </div>
         )}
       </details>
+
+      {wordMode && <CameraPanel />}
     </div>
   );
 }

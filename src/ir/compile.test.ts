@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { compile, CompileError, type SBlock } from './compile';
+import { cameraModels } from './camera';
 
 const n = (v: number): { shadow: SBlock } => ({ shadow: { type: 'math_number', id: `n${v}`, fields: { NUM: v } } });
 const chain = (...blocks: SBlock[]): SBlock => {
@@ -174,5 +175,58 @@ describe('compile (Icon)', () => {
       { id: 'w2', op: 'waitUntil', cond: { k: 'sensor', read: { type: 'button', button: 'down' } } },
       { id: 'r', op: 'repeat', times: { k: 'num', v: 2 }, body: [{ id: 'l', op: 'led', target: '2', color: 'green' }] },
     ]);
+  });
+});
+
+describe('compile (AI camera)', () => {
+  const cond = (b: SBlock) => ({ type: 'w_wait_until', id: `w-${b.id}`, inputs: { COND: { block: b } } });
+  const cam = (value: string) => ({ k: 'sensor', read: { type: 'camera', value } });
+
+  it('compiles camera hats, conditions and values', () => {
+    const prog = compile({
+      blocks: {
+        blocks: [
+          chain(
+            { type: 'w_when_cam_gesture', id: 'g', fields: { GESTURE: 'thumbs_up' } },
+            cond({ type: 'w_cam_gesture_is', id: 'a', fields: { GESTURE: 'fist' } }),
+            cond({ type: 'w_cam_face', id: 'b' }),
+          ),
+          chain(
+            { type: 'w_when_cam_pose', id: 'p', fields: { POSE: 'lean_left' } },
+            cond({ type: 'w_cam_pose_is', id: 'c', fields: { POSE: 't_pose' } }),
+            cond({ type: 'w_cam_body', id: 'd' }),
+            cond({ type: 'w_cam_value', id: 'e', fields: { VALUE: 'faceSize' } }),
+          ),
+        ],
+      },
+    });
+    expect(prog.threads.map((t) => t.trigger)).toEqual([
+      { k: 'cameraGesture', gesture: 'thumbs_up' },
+      { k: 'cameraPose', pose: 'lean_left' },
+    ]);
+    const conds = prog.threads.flatMap((t) => t.body.map((s) => (s as { cond: unknown }).cond));
+    expect(conds).toEqual([
+      { k: 'bin', op: '=', a: cam('gesture'), b: { k: 'str', v: 'fist' } },
+      { k: 'bin', op: '>', a: cam('faces'), b: { k: 'num', v: 0 } },
+      { k: 'bin', op: '=', a: cam('pose'), b: { k: 'str', v: 't_pose' } },
+      cam('bodySeen'),
+      cam('faceSize'),
+    ]);
+  });
+
+  it('lists the recognition models a program needs', () => {
+    const models = (blocks: SBlock[]) => [...cameraModels(compile({ blocks: { blocks } }))].sort();
+    expect(models([chain({ type: 'w_when_start', id: 's' }, { type: 'w_led', id: 'l', fields: { COLOR: 'red' } })])).toEqual([]);
+    expect(models([{ type: 'w_when_cam_gesture', id: 'g', fields: { GESTURE: 'fist' } }])).toEqual(['hand']);
+    // A face read nested inside an if inside a loop is still found.
+    const nested = chain(
+      { type: 'w_when_start', id: 's' },
+      {
+        type: 'w_forever',
+        id: 'f',
+        inputs: { DO: { block: { type: 'w_if', id: 'i', inputs: { COND: { block: { type: 'w_cam_face', id: 'c' } } } } } },
+      },
+    );
+    expect(models([nested, { type: 'w_when_cam_pose', id: 'p', fields: { POSE: 'lean_left' } }])).toEqual(['face', 'pose']);
   });
 });

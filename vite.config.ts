@@ -35,8 +35,20 @@ export default defineConfig({
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,png,svg,webp,woff2}'],
+        // The AI camera's wasm and models (~25 MB) are cached on first use instead (below).
+        globIgnores: ['mediapipe/**'],
         maximumFileSizeToCacheInBytes: 6 * 1024 * 1024,
         runtimeCaching: [
+          {
+            // AI camera runtime and models: fetched the first time the camera is used, then offline.
+            urlPattern: ({ url }) => url.pathname.includes('/mediapipe/'),
+            handler: 'CacheFirst',
+            options: {
+              cacheName: 'mediapipe',
+              expiration: { maxEntries: 20 },
+              cacheableResponse: { statuses: [0, 200] },
+            },
+          },
           {
             // Google Fonts stylesheets and font files, so the app works offline.
             urlPattern: /^https:\/\/fonts\.(googleapis|gstatic)\.com\/.*/i,

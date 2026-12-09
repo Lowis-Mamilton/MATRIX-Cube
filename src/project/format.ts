@@ -16,8 +16,17 @@ export interface ProjectFile {
   drive: DriveConfig;
   /** I2C ports of the colour and distance sensors used by Icon blocks. */
   sensors: SensorConfig;
+  /** AI camera settings (Word mode): which camera to use. */
+  camera: CameraConfig;
   workspace: SWorkspace;
 }
+
+export interface CameraConfig {
+  /** `user` = front camera (shown mirrored), `environment` = back camera. */
+  facing: 'user' | 'environment';
+}
+
+export const DEFAULT_CAMERA: CameraConfig = { facing: 'user' };
 
 export const DEFAULT_DRIVE: DriveConfig = { left: 'M1', right: 'M2', leftReversed: false, rightReversed: false };
 
@@ -30,6 +39,7 @@ export function newProject(name: string, mode: BlockMode): ProjectFile {
     mode,
     drive: { ...DEFAULT_DRIVE },
     sensors: { ...DEFAULT_SENSORS },
+    camera: { ...DEFAULT_CAMERA },
     workspace: { blocks: { blocks: [{ type: start, id: 'start', x: 60, y: 60 } as never] } },
   };
 }
@@ -65,6 +75,8 @@ export function parseProject(text: string): ProjectFile {
       color: pick(I2C_PORTS, p.sensors?.color, DEFAULT_SENSORS.color),
       distance: pick(I2C_PORTS, p.sensors?.distance, DEFAULT_SENSORS.distance),
     },
+    // Files from before the AI camera have no camera settings.
+    camera: { facing: pick(['user', 'environment'] as const, p.camera?.facing, DEFAULT_CAMERA.facing) },
     workspace: p.workspace,
   };
 }

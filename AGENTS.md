@@ -21,6 +21,7 @@ Blockly JSON → `src/ir/compile.ts` → IR (`src/ir/types.ts`) → `src/runtime
 ## Gotchas
 
 - The user often keeps `npm run dev` running. Vite can cache a module it read while the file was half-written and then serves it empty ("does not provide an export named …"). Write each file in one operation; if it happens, `touch` the affected files and reload.
+- The AI camera's MediaPipe wasm is copied from `node_modules` into `public/mediapipe/wasm/` (git-ignored) by `predev` / `prebuild`; the models in `public/mediapipe/models/` are committed. Only `src/vision/poses.ts` and `stable.ts` are DOM-free; keep Node tests away from the rest of `src/vision/`.
 - Git Bash rewrites `BASE_PATH=/x/` into a Windows path. Test the Pages build with `MSYS_NO_PATHCONV=1 BASE_PATH=/MATRIX-Cube/ npm run build`.
 - Dev builds expose `window.__mbWorkspace` and `window.__mbBlockly` for driving the editor from browser devtools.
 - The Web Bluetooth device chooser never appears in automation-launched Chrome. Real BLE tests need the user's own Chrome (they click Pair) or the Python tools in `firmware/tools/`.

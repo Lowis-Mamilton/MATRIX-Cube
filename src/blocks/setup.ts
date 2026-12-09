@@ -29,6 +29,7 @@ const style = (c: string, hat?: string) => ({
 
 const blockStyles: Record<string, ReturnType<typeof style>> = {
   events_hat: style(C.events, 'cap'),
+  camera_hat: style(C.camera, 'cap'),
   // Blockly's built-in operator / variable blocks use these style names.
   logic_blocks: style(C.operators),
   math_blocks: style(C.operators),

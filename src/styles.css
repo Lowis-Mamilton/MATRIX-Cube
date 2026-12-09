@@ -254,6 +254,7 @@ button, input, select { font: inherit; color: inherit; }
   .sheet-body .sim .board { grid-column: 1; grid-row: 1; }
   .sheet-body .sim .sim-hint { grid-column: 1; grid-row: 2; }
   .sheet-body .sim .sim-sensors { grid-column: 2; grid-row: 1 / span 2; border-top: 0; padding-top: 0; }
+  .sheet-body .sim .sim-camera { grid-column: 1 / -1; grid-row: 3; }
 }
 
 /* ---------- simulator content ---------- */
@@ -297,6 +298,16 @@ button, input, select { font: inherit; color: inherit; }
 .live-readings dd { margin: 0; display: inline-flex; align-items: center; gap: 6px; font-variant-numeric: tabular-nums; }
 .live-readings .dot { width: 12px; height: 12px; border-radius: 50%; border: 1px solid var(--mist); }
 .live-readings .muted { color: #8a93ad; }
+
+/* AI camera */
+.camera-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+.camera-actions .primary, .camera-actions .secondary { align-self: auto; }
+.camera-view { position: relative; max-width: 420px; margin-bottom: 10px; border-radius: var(--radius-s); overflow: hidden; background: var(--navy-ink); }
+.camera-view .camera-video, .camera-view .camera-overlay { display: block; width: 100%; height: auto; }
+.camera-view .camera-overlay { position: absolute; inset: 0; height: 100%; pointer-events: none; }
+.camera-view.mirrored .camera-video, .camera-view.mirrored .camera-overlay { transform: scaleX(-1); }
+.camera-view:not(:has(video)) { aspect-ratio: 4 / 3; }
+.camera-error { margin: 0 0 10px; padding: 8px 10px; border-radius: var(--radius-s); background: #fdecea; color: #a12622; font-size: 13px; line-height: 1.5; }
 
 .swatches { display: flex; flex-wrap: wrap; gap: 6px; }
 .swatch { width: 28px; height: 28px; border-radius: 50%; border: 2px solid var(--mist); cursor: pointer; }

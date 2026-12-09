@@ -11,6 +11,9 @@ import type {
   AnalogPort,
   BinOp,
   ButtonId,
+  CameraGesture,
+  CameraPose,
+  CameraValue,
   DigitalPort,
   Expr,
   I2cPort,
@@ -86,9 +89,13 @@ const TRIGGERS: Record<string, (b: SBlock) => Trigger> = {
   w_when_start: () => ({ k: 'start' }),
   w_when_button: (b) => ({ k: 'button', button: button(b) }),
   w_when_message: (b) => ({ k: 'message', msg: str(b, 'MSG') }),
+  w_when_cam_gesture: (b) => ({ k: 'cameraGesture', gesture: field<CameraGesture>(b, 'GESTURE') }),
+  w_when_cam_pose: (b) => ({ k: 'cameraPose', pose: field<CameraPose>(b, 'POSE') }),
   i_start: () => ({ k: 'start' }),
   i_when_button: (b) => ({ k: 'button', button: button(b) }),
 };
+
+const camera = (value: CameraValue): Expr => ({ k: 'sensor', read: { type: 'camera', value } });
 
 type StmtCompiler = (b: SBlock, c: Compiler) => Omit<Stmt, 'id'>;
 
@@ -206,6 +213,12 @@ const EXPRESSIONS: Record<string, ExprCompiler> = {
   w_tilt: (b) => ({ k: 'sensor', read: { type: 'tilt', axis: field<TiltAxis>(b, 'AXIS') } }),
   w_button: (b) => ({ k: 'sensor', read: { type: 'button', button: button(b) } }),
   w_motor_angle: (b) => ({ k: 'sensor', read: { type: 'motorAngle', port: field<MotorPort>(b, 'PORT') } }),
+  // ---- Word: AI camera ----
+  w_cam_gesture_is: (b) => ({ k: 'bin', op: '=', a: camera('gesture'), b: { k: 'str', v: str(b, 'GESTURE') } }),
+  w_cam_face: () => ({ k: 'bin', op: '>', a: camera('faces'), b: num(0) }),
+  w_cam_pose_is: (b) => ({ k: 'bin', op: '=', a: camera('pose'), b: { k: 'str', v: str(b, 'POSE') } }),
+  w_cam_body: () => camera('bodySeen'),
+  w_cam_value: (b) => camera(field<CameraValue>(b, 'VALUE')),
 };
 
 export class CompileError extends Error {

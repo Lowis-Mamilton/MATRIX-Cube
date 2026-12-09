@@ -1,11 +1,14 @@
 import type { Device } from '../devices/Device';
-import type { Amount, DriveConfig, Expr, Program, SensorRead, Stmt, Thread } from '../ir/types';
+import type { Amount, CameraSource, DriveConfig, Expr, Program, SensorRead, Stmt, Thread } from '../ir/types';
+import { neutralCameraValue } from '../ir/camera';
 import { sleep, Stopped } from './sleep';
 
 export type Value = number | string | boolean;
 
 export interface RuntimeOptions {
   drive: DriveConfig;
+  /** The AI camera, when the program uses it; camera reads are neutral without it. */
+  camera?: CameraSource;
   /** Called when a block starts (`on`) and finishes (`!on`) executing. */
   onHighlight?: (blockId: string, on: boolean) => void;
   /** Called whenever `running` changes. */
@@ -19,7 +22,8 @@ const POLL_MS = 20;
  * Executes a Program against a Device.
  *
  * Each thread is an async function. Starting the program launches every
- * `start` thread; button presses and broadcasts launch their threads
+ * `start` thread; button presses, camera gestures / poses and broadcasts
+ * launch their threads
  * (restarting one that is already running, like Scratch). The program ends
  * when no thread is running and nothing can start a new one, or on stop().
  */
@@ -28,7 +32,8 @@ export class Runtime {
   private abort = new AbortController();
   private active = new Map<string, AbortController>();
   private program: Program | null = null;
-  private unsubscribeButton: (() => void) | null = null;
+  /** Event sources (buttons, camera) the program listens to; unsubscribers. */
+  private listeners: (() => void)[] = [];
   private finish: (() => void) | null = null;
   private _running = false;
   /** When the timer block last read 0 (program start or reset). */
@@ -54,10 +59,16 @@ export class Runtime {
 
     const done = new Promise<void>((resolve) => (this.finish = resolve));
 
-    if (program.threads.some((t) => t.trigger.k === 'button')) {
-      this.unsubscribeButton = this.device.onButtonPress((b) =>
-        this.trigger((t) => t.k === 'button' && t.button === b),
-      );
+    const has = (k: Thread['trigger']['k']) => program.threads.some((t) => t.trigger.k === k);
+    if (has('button')) {
+      this.listeners.push(this.device.onButtonPress((b) => this.trigger((t) => t.k === 'button' && t.button === b)));
+    }
+    const cam = this.opts.camera;
+    if (cam && has('cameraGesture')) {
+      this.listeners.push(cam.onGesture((g) => this.trigger((t) => t.k === 'cameraGesture' && t.gesture === g)));
+    }
+    if (cam && has('cameraPose')) {
+      this.listeners.push(cam.onPose((p) => this.trigger((t) => t.k === 'cameraPose' && t.pose === p)));
     }
     this.trigger((t) => t.k === 'start');
     this.checkFinished();
@@ -69,8 +80,8 @@ export class Runtime {
     this.abort.abort();
     for (const c of this.active.values()) c.abort();
     this.active.clear();
-    this.unsubscribeButton?.();
-    this.unsubscribeButton = null;
+    for (const unsubscribe of this.listeners) unsubscribe();
+    this.listeners = [];
     this.device.halt();
     this.setRunning(false);
     this.finish?.();
@@ -109,8 +120,8 @@ export class Runtime {
 
   private checkFinished() {
     if (!this._running || this.active.size > 0) return;
-    // A program with button hats keeps waiting for presses until stopped.
-    if (this.unsubscribeButton) return;
+    // A program with button or camera hats keeps waiting for them until stopped.
+    if (this.listeners.length > 0) return;
     this.stop();
   }
 
@@ -270,6 +281,8 @@ export class Runtime {
         return d.readButton(r.button);
       case 'motorAngle':
         return Math.round(d.motorAngle(r.port));
+      case 'camera':
+        return this.opts.camera?.read(r.value) ?? neutralCameraValue(r.value);
     }
   }
 }

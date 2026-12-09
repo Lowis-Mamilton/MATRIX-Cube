@@ -1,6 +1,8 @@
 node_modules
 dist
 dev-dist
+# Copied from node_modules by scripts/copy-mediapipe.mjs
+public/mediapipe/wasm/
 *.local
 .DS_Store
 .vscode/

@@ -22,7 +22,26 @@ export const BUTTONS = ['up', 'down'] as const;
 /** Which of the two on-board RGB LEDs. */
 export const LED_TARGETS = ['both', '1', '2'] as const;
 
+/**
+ * AI camera (the computer's or tablet's camera, not the board). Hand gestures
+ * come from MediaPipe's gesture recognizer, poses from body landmarks.
+ */
+export const CAMERA_GESTURES = ['none', 'thumbs_up', 'thumbs_down', 'open_palm', 'fist', 'victory', 'point_up', 'love'] as const;
+export const CAMERA_POSES = ['none', 'left_hand_up', 'right_hand_up', 'both_hands_up', 't_pose', 'lean_left', 'lean_right'] as const;
+/** Everything a program can read from the camera. Positions run −100 (left) … 100 (right). */
+export const CAMERA_VALUES = [
+  'gesture', 'handX', 'handY',
+  'faces', 'faceX', 'faceSize',
+  'pose', 'bodySeen', 'bodyX', 'bodyLean', 'leftHandHeight', 'rightHandHeight',
+] as const;
+/** The recognition models; each camera value needs one of them. */
+export const CAMERA_MODELS = ['hand', 'face', 'pose'] as const;
+
 export type MotorPort = (typeof MOTOR_PORTS)[number];
+export type CameraGesture = (typeof CAMERA_GESTURES)[number];
+export type CameraPose = (typeof CAMERA_POSES)[number];
+export type CameraValue = (typeof CAMERA_VALUES)[number];
+export type CameraModel = (typeof CAMERA_MODELS)[number];
 export type ServoPort = (typeof SERVO_PORTS)[number];
 export type LedColor = (typeof LED_COLORS)[number];
 export type SensorColor = (typeof SENSOR_COLORS)[number];
@@ -54,7 +73,8 @@ export type SensorRead =
   | { type: 'timer' }
   | { type: 'tilt'; axis: TiltAxis }
   | { type: 'button'; button: ButtonId }
-  | { type: 'motorAngle'; port: MotorPort };
+  | { type: 'motorAngle'; port: MotorPort }
+  | { type: 'camera'; value: CameraValue };
 
 export type Expr =
   | { k: 'num'; v: number }
@@ -101,7 +121,9 @@ export type StmtOp = Stmt['op'];
 export type Trigger =
   | { k: 'start' }
   | { k: 'button'; button: ButtonId }
-  | { k: 'message'; msg: string };
+  | { k: 'message'; msg: string }
+  | { k: 'cameraGesture'; gesture: CameraGesture }
+  | { k: 'cameraPose'; pose: CameraPose };
 
 export interface Thread {
   /** Id of the hat block that starts this thread. */
@@ -128,4 +150,16 @@ export interface SensorConfig {
 export interface Program {
   threads: Thread[];
   variables: string[];
+}
+
+/**
+ * What the runtime needs from the AI camera. Implemented in `src/vision/`
+ * (browser only) and by fakes in tests, so the runtime stays DOM-free.
+ */
+export interface CameraSource {
+  read(value: CameraValue): number | string | boolean;
+  /** Called once each time a gesture starts being seen. Returns an unsubscribe function. */
+  onGesture(cb: (gesture: CameraGesture) => void): () => void;
+  /** Called once each time a pose starts being held. Returns an unsubscribe function. */
+  onPose(cb: (pose: CameraPose) => void): () => void;
 }

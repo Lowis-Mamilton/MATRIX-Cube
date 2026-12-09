@@ -49,6 +49,13 @@ const stack = (block: SBlock) => ({ block });
 const turnRight = () =>
   word('w_move_tank', { UNIT: 'deg' }, { LEFT: num(30), RIGHT: num(-30), AMOUNT: num(158) });
 
+// ---- AI camera helpers ----
+const sees = (GESTURE: string) => word('w_cam_gesture_is', { GESTURE });
+const posing = (POSE: string) => word('w_cam_pose_is', { POSE });
+const steerStart = (steer: number, speed: number) => word('w_move_steer_start', {}, { STEER: num(steer), SPEED: num(speed) });
+const ifElse = (cond: SBlock, then: SBlock, otherwise: SBlock) =>
+  word('w_if_else', {}, { COND: stack(cond), DO: stack(then), ELSE: stack(otherwise) });
+
 export const EXAMPLES: Example[] = [
   {
     id: 'icon-dance',
@@ -267,6 +274,94 @@ export const EXAMPLES: Example[] = [
             ),
             560,
             280,
+          ),
+        ],
+      },
+    },
+  },
+  {
+    id: 'word-gesture-car',
+    mode: 'word',
+    key: 'gestureCar',
+    workspace: {
+      blocks: {
+        blocks: [
+          at(
+            chain(word('w_when_cam_gesture', { GESTURE: 'thumbs_up' }), word('w_led', { WHICH: 'both', COLOR: 'green' }), steerStart(0, 40)),
+            60,
+            40,
+          ),
+          at(
+            chain(word('w_when_cam_gesture', { GESTURE: 'fist' }), word('w_move_stop', { MODE: 'brake' }), word('w_led', { WHICH: 'both', COLOR: 'red' })),
+            60,
+            220,
+          ),
+          at(
+            chain(
+              word('w_when_cam_gesture', { GESTURE: 'victory' }),
+              word('w_led', { WHICH: 'both', COLOR: 'purple' }),
+              word('w_move_tank', { UNIT: 'rot' }, { LEFT: num(40), RIGHT: num(-40), AMOUNT: num(2) }),
+              word('w_led', { WHICH: 'both', COLOR: 'off' }),
+            ),
+            60,
+            400,
+          ),
+          // An open palm steers: the further left or right the hand, the sharper the turn.
+          at(
+            chain(
+              word('w_when_cam_gesture', { GESTURE: 'open_palm' }),
+              word('w_led', { WHICH: 'both', COLOR: 'cyan' }),
+              word(
+                'w_repeat_until',
+                {},
+                {
+                  COND: stack(word('logic_negate', {}, { BOOL: stack(sees('open_palm')) })),
+                  DO: stack(word('w_move_steer_start', {}, { STEER: stack(word('w_cam_value', { VALUE: 'handX' })), SPEED: num(35) })),
+                },
+              ),
+              word('w_move_stop', { MODE: 'brake' }),
+            ),
+            620,
+            40,
+          ),
+        ],
+      },
+    },
+  },
+  {
+    id: 'word-follow-me',
+    mode: 'word',
+    key: 'followMe',
+    workspace: {
+      blocks: {
+        blocks: [
+          at(
+            chain(
+              word('w_when_start'),
+              word(
+                'w_forever',
+                {},
+                {
+                  DO: stack(
+                    ifElse(
+                      posing('both_hands_up'),
+                      chain(word('w_led', { WHICH: 'both', COLOR: 'green' }), steerStart(0, 40)),
+                      ifElse(
+                        posing('lean_left'),
+                        chain(word('w_led', { WHICH: '1', COLOR: 'yellow' }), steerStart(-50, 30)),
+                        ifElse(
+                          posing('lean_right'),
+                          chain(word('w_led', { WHICH: '2', COLOR: 'yellow' }), steerStart(50, 30)),
+                          chain(word('w_move_stop', { MODE: 'brake' }), word('w_led', { WHICH: 'both', COLOR: 'off' })),
+                        ),
+                      ),
+                    ),
+                  ),
+                },
+              ),
+            ),
+            60,
+            60,
           ),
         ],
       },
